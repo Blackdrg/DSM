@@ -20,6 +20,7 @@ deployments/backups/
 frontend/.next/
 frontend/out/
 frontend/node_modules/
+*.tsbuildinfo
 
 # SQLite dev database (never commit)
 frontend/prisma/dev.db
