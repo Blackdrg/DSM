@@ -13,6 +13,8 @@ artifacts/
 # Deployment private keys & sensitive files
 *.pem
 *.key
+*.zip
+deployments/backups/
 
 # Next.js build output
 frontend/.next/

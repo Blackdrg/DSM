@@ -7,6 +7,11 @@
     "compile": "hardhat compile",
     "test": "hardhat test",
     "manifest": "node scripts/generate-release-manifest.js",
+    "audit:secrets": "node scripts/audit-secrets.js",
+    "package:source": "node scripts/package-audit-source.js",
+    "testnet:verify": "node scripts/testnet-e2e-verifier.js",
+    "db:backup": "node scripts/db-backup-drill.js",
+    "stress:api": "node scripts/stress-test-api.js",
     "worker:indexer": "node backend/workers/blockchain-listener.ts",
     "deploy:testnet": "hardhat run scripts/deploy-testnet.js --network bscTestnet",
     "node": "hardhat node"
