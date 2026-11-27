@@ -1,0 +1,187 @@
+// Prisma Schema for DSM Coin ($DSM) Backend Ecosystem
+// Database: PostgreSQL / SQLite compatible for development
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite" // Can be switched to postgresql via DATABASE_URL
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             String          @id @default(uuid())
+  address        String          @unique
+  displayName    String?
+  role           String          @default("user") // "user", "moderator", "admin"
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  sessions       WalletSession[]
+  proposals      Proposal[]
+  votes          Vote[]
+  claims         RewardClaim[]
+  notifications  Notification[]
+
+  @@index([address])
+}
+
+model WalletSession {
+  id           String    @id @default(uuid())
+  address      String
+  nonce        String
+  message      String?
+  sessionToken String?   @unique
+  expiresAt    DateTime
+  revokedAt    DateTime?
+  createdAt    DateTime  @default(now())
+  user         User      @relation(fields: [address], references: [address], onDelete: Cascade)
+
+  @@index([address])
+  @@index([nonce])
+}
+
+model Proposal {
+  id            String    @id @default(uuid())
+  proposalId    String    @unique // e.g. "DSM-P-001"
+  title         String
+  description   String
+  category      String    // "Ecosystem", "Treasury", "Marketing", "Technical"
+  author        String
+  status        String    @default("Active") // "Active", "Passed", "Defeated", "Executed"
+  votesFor      String    @default("0") // BigInt string
+  votesAgainst  String    @default("0")
+  quorumNeeded  String    @default("5000000000000000000000000") // 5M DSM
+  onChain       Boolean   @default(false)
+  txHash        String?
+  deadline      DateTime
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  user          User      @relation(fields: [author], references: [address])
+  votes         Vote[]
+
+  @@index([status])
+  @@index([category])
+  @@index([author])
+}
+
+model Vote {
+  id            String    @id @default(uuid())
+  proposalId    String
+  voterAddress  String
+  choice        String    // "For", "Against", "Abstain"
+  weight        String    // Stored as string to preserve 18-decimal precision
+  signature     String?   // SIWE / EIP-712 advisory signature
+  txHash        String?   // On-chain tx hash if cast via DSMGovernance.sol
+  createdAt     DateTime  @default(now())
+  proposal      Proposal  @relation(fields: [proposalId], references: [proposalId], onDelete: Cascade)
+  user          User      @relation(fields: [voterAddress], references: [address])
+
+  @@unique([proposalId, voterAddress])
+  @@index([proposalId])
+  @@index([voterAddress])
+}
+
+model RewardCampaign {
+  id              String        @id @default(uuid())
+  campaignId      Int           @unique // Matches on-chain campaign ID
+  title           String
+  description     String
+  rewardPerClaim  String        // BigInt string
+  totalPool       String
+  claimedCount    Int           @default(0)
+  maxClaims       Int
+  active          Boolean       @default(true)
+  deadline        DateTime
+  createdAt       DateTime      @default(now())
+  claims          RewardClaim[]
+
+  @@index([active])
+}
+
+model RewardClaim {
+  id               String         @id @default(uuid())
+  campaignId       Int
+  recipientAddress String
+  amount           String
+  txHash           String?
+  status           String         @default("Pending") // "Pending", "Confirmed", "Failed"
+  createdAt        DateTime       @default(now())
+  campaign         RewardCampaign @relation(fields: [campaignId], references: [campaignId])
+  user             User           @relation(fields: [recipientAddress], references: [address])
+
+  @@unique([campaignId, recipientAddress])
+  @@index([recipientAddress])
+}
+
+model Transaction {
+  id          String   @id @default(uuid())
+  hash        String   @unique
+  fromAddress String
+  toAddress   String
+  value       String   @default("0")
+  method      String?  // "transfer", "claimReward", "castVote", etc.
+  blockNumber Int?
+  status      String   @default("Pending") // "Pending", "Success", "Reverted"
+  chainId     Int      @default(97)
+  createdAt   DateTime @default(now())
+
+  @@index([hash])
+  @@index([fromAddress])
+  @@index([toAddress])
+}
+
+model ContractEvent {
+  id               String   @id @default(uuid())
+  chainId          Int      @default(97)
+  contractAddress  String
+  eventName        String   // "Transfer", "RewardClaimed", "VoteCast", "LockCreated"
+  blockNumber      Int
+  blockHash        String?
+  txHash           String
+  transactionIndex Int      @default(0)
+  logIndex         Int      @default(0)
+  confirmed        Boolean  @default(false)
+  parametersJson   String   // Serialized event arguments
+  createdAt        DateTime @default(now())
+
+  @@unique([chainId, txHash, logIndex])
+  @@index([contractAddress, eventName])
+  @@index([txHash])
+  @@index([blockNumber])
+}
+
+model SyncCheckpoint {
+  id              String   @id @default(uuid())
+  contractAddress String
+  chainId         Int      @default(97)
+  lastBlockNumber Int
+  lastBlockHash   String?
+  updatedAt       DateTime @updatedAt
+
+  @@unique([contractAddress, chainId])
+}
+
+model Notification {
+  id          String   @id @default(uuid())
+  userAddress String
+  title       String
+  message     String
+  type        String   @default("info") // "info", "success", "warning"
+  read        Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  user        User     @relation(fields: [userAddress], references: [address], onDelete: Cascade)
+
+  @@index([userAddress, read])
+}
+
+model AdminActivity {
+  id           String   @id @default(uuid())
+  adminAddress String
+  action       String   // "CreateCampaign", "UpdateLock", "EmergencyRecover"
+  detailsJson  String?
+  ipAddress    String?
+  createdAt    DateTime @default(now())
+
+  @@index([adminAddress])
+}
