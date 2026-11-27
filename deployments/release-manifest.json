@@ -1,9 +1,9 @@
 {
-  "releaseId": "DSM-REL-1795796685206",
-  "timestamp": "2026-11-27T16:24:45.206Z",
+  "releaseId": "DSM-REL-1795796785345",
+  "timestamp": "2026-11-27T16:26:25.346Z",
   "git": {
-    "commit": "UNCOMMITTED_INITIAL_TREE",
-    "branch": "main"
+    "commit": "833469ab9521d6cf01f2c98005faf9c0be67009e",
+    "branch": "master"
   },
   "compiler": {
     "solc": "0.8.24",
