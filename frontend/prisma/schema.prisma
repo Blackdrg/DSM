@@ -6,58 +6,62 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite" // Can be switched to postgresql via DATABASE_URL
-  url      = env("DATABASE_URL")
+  provider = "sqlite"
 }
 
 model User {
-  id             String          @id @default(uuid())
-  address        String          @unique
-  displayName    String?
-  role           String          @default("user") // "user", "moderator", "admin"
-  createdAt      DateTime        @default(now())
-  updatedAt      DateTime        @updatedAt
-  sessions       WalletSession[]
-  proposals      Proposal[]
-  votes          Vote[]
-  claims         RewardClaim[]
-  notifications  Notification[]
-
+  id                         String          @id @default(uuid())
+  address                    String          @unique
+  displayName                String?
+  role                       String          @default("user") // "user", "moderator", "admin"
+  createdAt                  DateTime        @default(now())
+  updatedAt                  DateTime        @updatedAt
+  sessions                   WalletSession[]
+  proposals                  Proposal[]
+  votes                      Vote[]
+  claims                     RewardClaim[]
+  notifications              Notification[]
+  goldDeposits               GoldDeposit[]
+  dsmgIssuances              DSMGIssuance[]
+  dsmgRedemptions            DSMGRedemption[]
+  complianceEvents           ComplianceEvent[]
+  customerKYC                CustomerKYC?
+  reserveReconciliations     ReserveReconciliation[]
   @@index([address])
 }
 
 model WalletSession {
-  id           String    @id @default(uuid())
+  id           String   @id @default(uuid())
   address      String
   nonce        String
   message      String?
   sessionToken String?   @unique
   expiresAt    DateTime
   revokedAt    DateTime?
-  createdAt    DateTime  @default(now())
-  user         User      @relation(fields: [address], references: [address], onDelete: Cascade)
+  createdAt    DateTime @default(now())
+  user         User     @relation(fields: [address], references: [address], onDelete: Cascade)
 
   @@index([address])
   @@index([nonce])
 }
 
 model Proposal {
-  id            String    @id @default(uuid())
-  proposalId    String    @unique // e.g. "DSM-P-001"
+  id            String   @id @default(uuid())
+  proposalId    String   @unique // e.g. "DSM-P-001"
   title         String
   description   String
-  category      String    // "Ecosystem", "Treasury", "Marketing", "Technical"
+  category      String   // "Ecosystem", "Treasury", "Marketing", "Technical"
   author        String
-  status        String    @default("Active") // "Active", "Passed", "Defeated", "Executed"
-  votesFor      String    @default("0") // BigInt string
-  votesAgainst  String    @default("0")
-  quorumNeeded  String    @default("5000000000000000000000000") // 5M DSM
-  onChain       Boolean   @default(false)
+  status        String   @default("Active") // "Active", "Passed", "Demoted", "Executed"
+  votesFor      String   @default("0") // BigInt string
+  votesAgainst  String   @default("0")
+  quorumNeeded  String   @default("5000000000000000000000000") // 5M DSM
+  onChain       Boolean  @default(false)
   txHash        String?
   deadline      DateTime
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
-  user          User      @relation(fields: [author], references: [address])
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  user          User     @relation(fields: [author], references: [address])
   votes         Vote[]
 
   @@index([status])
@@ -66,16 +70,16 @@ model Proposal {
 }
 
 model Vote {
-  id            String    @id @default(uuid())
+  id            String   @id @default(uuid())
   proposalId    String
   voterAddress  String
-  choice        String    // "For", "Against", "Abstain"
-  weight        String    // Stored as string to preserve 18-decimal precision
-  signature     String?   // SIWE / EIP-712 advisory signature
-  txHash        String?   // On-chain tx hash if cast via DSMGovernance.sol
-  createdAt     DateTime  @default(now())
-  proposal      Proposal  @relation(fields: [proposalId], references: [proposalId], onDelete: Cascade)
-  user          User      @relation(fields: [voterAddress], references: [address])
+  choice        String   // "For", "Against", "Abstain"
+  weight        String   // Stored as string to preserve 18-decimal precision
+  signature     String?  // SIWE / EIP-712 advisory signature
+  txHash        String?  // On-chain tx hash if cast via DSMGovernance.sol
+  createdAt     DateTime @default(now())
+  proposal      Proposal @relation(fields: [proposalId], references: [proposalId], onDelete: Cascade)
+  user          User     @relation(fields: [voterAddress], references: [address])
 
   @@unique([proposalId, voterAddress])
   @@index([proposalId])
@@ -83,32 +87,32 @@ model Vote {
 }
 
 model RewardCampaign {
-  id              String        @id @default(uuid())
-  campaignId      Int           @unique // Matches on-chain campaign ID
+  id              String   @id @default(uuid())
+  campaignId      Int      @unique // Matches on-chain campaign ID
   title           String
   description     String
-  rewardPerClaim  String        // BigInt string
+  rewardPerClaim  String   // BigInt string
   totalPool       String
-  claimedCount    Int           @default(0)
+  claimedCount    Int      @default(0)
   maxClaims       Int
-  active          Boolean       @default(true)
+  active          Boolean  @default(true)
   deadline        DateTime
-  createdAt       DateTime      @default(now())
+  createdAt       DateTime @default(now())
   claims          RewardClaim[]
 
   @@index([active])
 }
 
 model RewardClaim {
-  id               String         @id @default(uuid())
+  id               String   @id @default(uuid())
   campaignId       Int
   recipientAddress String
   amount           String
   txHash           String?
-  status           String         @default("Pending") // "Pending", "Confirmed", "Failed"
-  createdAt        DateTime       @default(now())
+  status           String   @default("Pending") // "Pending", "Confirmed", "Failed"
+  createdAt        DateTime @default(now())
   campaign         RewardCampaign @relation(fields: [campaignId], references: [campaignId])
-  user             User           @relation(fields: [recipientAddress], references: [address])
+  user             User          @relation(fields: [recipientAddress], references: [address])
 
   @@unique([campaignId, recipientAddress])
   @@index([recipientAddress])
@@ -184,4 +188,101 @@ model AdminActivity {
   createdAt    DateTime @default(now())
 
   @@index([adminAddress])
+}
+
+// DSM Gold related models
+
+model GoldReserve {
+  id          Int       @id @default(autoincrement())
+  quantityGrams Float
+  purityPct   Float
+  custodian   String
+  status      String
+  createdAt   DateTime @default(now())
+  attestations ReserveAttestation[]
+  reserveReconciliations ReserveReconciliation[]
+}
+
+model GoldBar {
+  id          Int       @id @default(autoincrement())
+  serialNumber String   @unique
+  weightGrams Float
+  assayPct    Float
+  custodian   String
+  acquiredAt  DateTime
+  deposit     GoldDeposit?
+  depositId   Int? @unique
+}
+
+model ReserveAttestation {
+  id          Int       @id @default(autoincrement())
+  reserve     GoldReserve @relation(fields: [reserveId], references: [id])
+  reserveId   Int
+  auditor     String
+  reportUrl   String?
+  verifiedAt  DateTime
+  signature   Bytes?
+}
+
+model GoldDeposit {
+  id          Int       @id @default(autoincrement())
+  user        User      @relation(fields: [userId], references: [id])
+  userId      String
+  goldBar     GoldBar   @relation(fields: [goldBarId], references: [id])
+  goldBarId   Int @unique
+  depositTxHash String?
+  confirmed   Boolean   @default(false)
+  createdAt   DateTime @default(now())
+}
+
+model DSMGIssuance {
+  id          Int       @id @default(autoincrement())
+  user        User      @relation(fields: [userId], references: [id])
+  userId      String
+  amountGrams Float
+  tokenAmount BigInt
+  issuerTxHash String?
+  approvedBy  String?
+  createdAt   DateTime @default(now())
+}
+
+model DSMGRedemption {
+  id                Int       @id @default(autoincrement())
+  user              User      @relation(fields: [userId], references: [id])
+  userId            String
+  tokenAmount       BigInt
+  requestedGrams    Float
+  status            String @default("Pending")
+  processedTxHash   String?
+  createdAt         DateTime @default(now())
+}
+
+model CustomerKYC {
+  user        User @relation(fields: [userId], references: [id])
+  userId      String @id
+  provider    String
+  status      String
+  verificationId String?
+  updatedAt   DateTime @default(now())
+}
+
+model ReserveReconciliation {
+  id                      Int       @id @default(autoincrement())
+  reserve                 GoldReserve @relation(fields: [reserveId], references: [id])
+  reserveId               Int
+  totalIssuedGrams        Float?
+  totalPendingRedemptionGrams Float?
+  reconciliationDate      DateTime
+  notes                   String?
+  user                    User @relation(fields: [userId], references: [id])
+  userId                  String
+}
+
+model ComplianceEvent {
+  id          Int       @id @default(autoincrement())
+  eventType   String
+  description String
+  user        User? @relation(fields: [userId], references: [id])
+  userId      String?
+  createdAt   DateTime @default(now())
 }

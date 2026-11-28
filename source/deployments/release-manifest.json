@@ -1,0 +1,41 @@
+{
+  "releaseId": "DSM-REL-1795797844865",
+  "timestamp": "2026-11-27T16:44:04.865Z",
+  "git": {
+    "commit": "3db1989981426e8f623c9b60e0953e4d652eff39",
+    "branch": "master"
+  },
+  "compiler": {
+    "solc": "0.8.24",
+    "evmTarget": "paris",
+    "optimizer": {
+      "enabled": true,
+      "runs": 200
+    }
+  },
+  "lockfiles": {
+    "rootPackageLockSha256": "a9df0dfc08ff5d4bc2eaf295fcbac165c1bdd604d6d4d94586dc02c9ae1ef81b",
+    "frontendPackageLockSha256": "505d47b94dc86954786367cc6c1c0ab749663fd3bcd138c4a134ed53fc9028bf"
+  },
+  "contracts": {
+    "DSMToken": {
+      "soliditySha256": "3c97733e9ec96ac600dd7e8d77fa972a6919c10d087c4b9bc3cb7890a24ac7d3",
+      "artifactSha256": "9cc4be44ca12af268698f3b7c607044b59f10a9b9ee616478feeecf24940c3f2"
+    },
+    "DSMRewards": {
+      "soliditySha256": "3121c2dc4d9fdbf96ac25c116084dec689f816f266407591878166fcc7979aa5",
+      "artifactSha256": "18cb328d9e1c56a74dfae5e015e6570fd27289d11cb724d57bdecd241063ec69"
+    },
+    "DSMGovernance": {
+      "soliditySha256": "4a3492e9477e00b0f1be6b6b4fc5714cab7c1b942a7f6b6ce68074ae9ac81108",
+      "artifactSha256": "0e8631db70c4a1ab590c5811f1a20b6e1e9b32aba0ab6e8347a850dda6b25f75"
+    },
+    "DSMTimelock": {
+      "soliditySha256": "22046c2e749a0e78d9e106a2d836a2151b78e181a5564da967c336c5fe78bcfd",
+      "artifactSha256": "a1632e51ce1785f3eebb22c752c09027c8335b3afa681c3072782c1b98f8666a"
+    }
+  },
+  "deploymentRegistry": {
+    "testnetSha256": "669830f7d55e7f0ace174b9d63f12dd7099b3ce0f721228d7462caac96a4cedd"
+  }
+}
