@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "../../../../lib/prisma";
 import { normalizeAddress, safeErrorResponse } from "../../../../lib/backend/validation";
 import { LoggerService } from "../../../../lib/backend/logger.service";
@@ -9,14 +9,12 @@ export const dynamic = "force-dynamic";
  * GET /api/users/[address]
  * Public profile lookup by wallet address. Returns public stats only (no sensitive data).
  */
-export async function GET(
-  request: Request,
-  { params }: { params: { address: string } }
-) {
+export async function GET(request: NextRequest, context: { params: Promise<{ address: string }> }) {
+  const { address } = await context.params;
   try {
     let normalizedAddress: string;
     try {
-      normalizedAddress = normalizeAddress(params.address);
+      normalizedAddress = normalizeAddress(address);
     } catch {
       return NextResponse.json({ error: "Invalid wallet address format." }, { status: 400 });
     }
@@ -25,11 +23,7 @@ export async function GET(
       where: { address: normalizedAddress },
       include: {
         _count: {
-          select: {
-            proposals: true,
-            votes: true,
-            claims: true,
-          },
+          select: { proposals: true, votes: true, claims: true },
         },
       },
     });

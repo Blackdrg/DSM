@@ -13,21 +13,21 @@ const securityHeaders = [
       "img-src 'self' data: https:",
       "connect-src 'self' https://data-seed-prebsc-1-s1.binance.org:8545 https://data-seed-prebsc-2-s1.binance.org:8545 https://bsc-testnet-rpc.publicnode.com https://bsc-dataseed.binance.org",
       "frame-ancestors 'none'",
-    ].join("; "),
-  },
+    ].join("; ")
+  }
 ];
 
 const nextConfig = {
   reactStrictMode: true,
-  swcMinify: true,
+  turbopack: { root: "./" },
   async headers() {
     return [
       {
         source: "/(.*)",
         headers: securityHeaders,
-      },
+      }
     ];
-  },
+  }
 };
 
 export default nextConfig;

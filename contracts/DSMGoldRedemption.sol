@@ -2,12 +2,13 @@
 pragma solidity ^0.8.24;
 
 import "@openzeppelin/contracts/token/ERC20/extensions/ERC20Burnable.sol";
+import "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 import "./DSMGoldToken.sol";
 import "./DSMGoldAccess.sol";
 
 /// @title DSMGoldRedemption
 /// @notice Handles redemption requests for DSM Gold tokens, locking/burning tokens and tracking status.
-contract DSMGoldRedemption is DSMGoldAccess {
+contract DSMGoldRedemption is DSMGoldAccess, ReentrancyGuard {
     enum Status { Pending, Processed, Failed }
 
     struct Request {
@@ -33,7 +34,7 @@ contract DSMGoldRedemption is DSMGoldAccess {
 
     /// @notice User calls to request redemption of DSMG tokens for physical gold.
     /// @param tokenAmount Amount of DSMG tokens to redeem.
-    function requestRedemption(uint256 tokenAmount) external onlyRole(REDEMPTION_ROLE) {
+    function requestRedemption(uint256 tokenAmount) external onlyRole(REDEMPTION_ROLE) nonReentrant {
         require(tokenAmount > 0, "Amount must be >0");
         // Burn tokens from user
         token.burnFrom(msg.sender, tokenAmount);
@@ -52,6 +53,7 @@ contract DSMGoldRedemption is DSMGoldAccess {
     /// @notice Admin marks a redemption as processed after off‑chain gold delivery.
     function markProcessed(uint256 requestId) external onlyRole(DEFAULT_ADMIN_ROLE) {
         Request storage r = requests[requestId];
+        require(r.user != address(0), "Invalid request");
         require(r.status == Status.Pending, "Not pending");
         r.status = Status.Processed;
         emit RedemptionProcessed(requestId, r.user);
@@ -60,6 +62,7 @@ contract DSMGoldRedemption is DSMGoldAccess {
     /// @notice Admin can mark a redemption as failed and optionally refund tokens.
     function markFailed(uint256 requestId, string calldata reason) external onlyRole(DEFAULT_ADMIN_ROLE) {
         Request storage r = requests[requestId];
+        require(r.user != address(0), "Invalid request");
         require(r.status == Status.Pending, "Not pending");
         r.status = Status.Failed;
         // Optionally re‑mint tokens to user if redemption cannot be fulfilled

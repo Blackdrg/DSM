@@ -1,10 +1,10 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { WalletService } from "../../../../lib/backend/wallet.service";
 import { checkRateLimit } from "../../../../lib/backend/rate-limit";
 import { getClientIp, normalizeAddress, safeErrorResponse } from "../../../../lib/backend/validation";
 import { LoggerService } from "../../../../lib/backend/logger.service";
 
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
   try {
     const ip = getClientIp(request);
     const rateCheck = checkRateLimit(`nonce_${ip}`, 20, 60_000);

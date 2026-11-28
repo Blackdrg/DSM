@@ -51,6 +51,9 @@ contract DSMGoldToken is ERC20Burnable, AccessControl, Pausable {
     }
 
     // ERC20 hooks to respect pause state
+    function _update(address from, address to, uint256 value) internal override whenNotPaused {
+        super._update(from, to, value);
+    }
 
 
     event Minted(address indexed to, uint256 amount);

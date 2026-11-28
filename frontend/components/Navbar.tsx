@@ -37,6 +37,12 @@ export default function Navbar() {
               Overview
             </Link>
             <Link
+              href="/gold"
+              className="text-sm font-semibold text-dsm-gold hover:text-dsm-goldLight transition-colors"
+            >
+              DSM Gold
+            </Link>
+            <Link
               href="/tokenomics"
               className="text-sm font-medium text-gray-300 hover:text-dsm-gold transition-colors"
             >

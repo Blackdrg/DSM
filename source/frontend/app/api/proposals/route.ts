@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "../../../lib/prisma";
 import { WalletService } from "../../../lib/backend/wallet.service";
 import { checkRateLimit } from "../../../lib/backend/rate-limit";
@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 const ALLOWED_CATEGORIES = new Set(["Ecosystem", "Treasury", "Marketing", "Technical"]);
 
-export async function GET(request: Request) {
+export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
     const category = searchParams.get("category");

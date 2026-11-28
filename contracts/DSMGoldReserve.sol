@@ -68,6 +68,14 @@ contract DSMGoldReserve is AccessControl, Pausable {
         emit ReserveUpdated(reserveId, r.totalGrams, r.allocatedGrams, r.active);
     }
 
+    function pause() external onlyRole(DEFAULT_ADMIN_ROLE) {
+        _pause();
+    }
+
+    function unpause() external onlyRole(DEFAULT_ADMIN_ROLE) {
+        _unpause();
+    }
+
     /**
      * @dev Internal function for the issuer to mark grams as allocated.
      */

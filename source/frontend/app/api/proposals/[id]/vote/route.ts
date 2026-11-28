@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { ethers } from "ethers";
 import { prisma } from "../../../../../lib/prisma";
 import { WalletService } from "../../../../../lib/backend/wallet.service";
@@ -8,10 +8,8 @@ import { isValidTxHash, safeErrorResponse } from "../../../../../lib/backend/val
 import { LoggerService } from "../../../../../lib/backend/logger.service";
 import { DSM_CONTRACT_ADDRESS } from "../../../../../config/network";
 
-export async function POST(
-  request: Request,
-  { params }: { params: { id: string } }
-) {
+export async function POST(request: NextRequest, context: { params: Promise<{ id: string }> }) {
+  const { id } = await context.params;
   try {
     const session = await WalletService.validateSession(request);
     if (!session.valid || !session.address) {
@@ -36,7 +34,7 @@ export async function POST(
     }
 
     const proposal = await prisma.proposal.findUnique({
-      where: { proposalId: params.id },
+      where: { proposalId: id },
     });
 
     if (!proposal) {

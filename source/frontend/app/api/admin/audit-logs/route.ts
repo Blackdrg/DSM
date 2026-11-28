@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "../../../../lib/prisma";
 import { WalletService } from "../../../../lib/backend/wallet.service";
 import { safeErrorResponse } from "../../../../lib/backend/validation";
@@ -6,7 +6,7 @@ import { LoggerService } from "../../../../lib/backend/logger.service";
 
 export const dynamic = "force-dynamic";
 
-export async function GET(request: Request) {
+export async function GET(request: NextRequest) {
   try {
     const session = await WalletService.validateSession(request);
     if (!session.valid || !session.address) {

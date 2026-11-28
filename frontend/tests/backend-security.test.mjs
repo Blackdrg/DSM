@@ -1,10 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
+import path from "node:path";
 import { ethers } from "ethers";
 import { PrismaClient } from "@prisma/client";
+import { PrismaLibSql } from "@prisma/adapter-libsql";
 
-const prisma = new PrismaClient();
+const dbPath = path.resolve(process.cwd(), "prisma", "dev.db");
+const adapter = new PrismaLibSql({ url: `file:${dbPath}` });
+const prisma = new PrismaClient({ adapter });
 
 test("SIWE nonce, signature verification, replay protection, and revocation", async () => {
   const wallet = ethers.Wallet.createRandom();
